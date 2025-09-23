@@ -18,8 +18,6 @@ Finalmente, estudios recientes resaltan que los sistemas IoT aplicados a desliza
 
 # Solución Propuesta
 
----
-
 ## Críterios de diseño y estándares
 ### Estándares de ingeniería aplicados
 Para el desarrollo del prototipo IoT de detección de deslizamientos se tuvieron en cuenta los siguientes estandares básicos de ingeniería:
