@@ -44,6 +44,15 @@ Los criterios de diseño definidos para el prototipo fueron los siguientes:
 9. Ejecución en tiempo real: las lecturas de sensores deben realizarse desde una rutina de interrupción (ISR) o un hilo paralelo para no afectar la respuesta del sistema. 
 ---
 ## Restricciones de diseño
+Desde el punto de vista económico, se identificaron limitaciones relacionadas con la calidad de los sensores empleados. Aunque los componentes utilizados cumplen con los requisitos mínimos establecidos, la incorporación de sensores de mayor precisión permitiría mejorar la capacidad de detección, generar alertas más tempranas y disminuir la probabilidad de activaciones innecesarias del sistema de alarma.
+
+Asimismo, el sistema presenta restricciones derivadas de las características propias de sus componentes. En primer lugar, los sensores disponibles ofrecen un rango de precisión limitado, lo que puede producir lecturas con cierto nivel de ruido o variabilidad en condiciones ambientales extremas. De manera complementaria, el microcontrolador utilizado dispone de recursos reducidos de procesamiento y memoria, lo que limita la implementación de algoritmos avanzados de análisis y filtrado de datos en tiempo real.
+
+Otro aspecto a considerar es la autonomía energética del dispositivo, la cual depende directamente de la capacidad de la fuente de alimentación seleccionada. Esta condición puede afectar el tiempo de operación continua en zonas donde no exista acceso a redes eléctricas convencionales.
+
+Adicionalmente, la conectividad del sistema presenta restricciones significativas. Por un lado, el servidor embebido instalado en el dispositivo depende de la estabilidad de la red local que este genere, lo que puede limitar el acceso simultáneo de múltiples usuarios y restringir la disponibilidad de los datos en entornos de alta demanda. Por otro lado, al conectarse a la WLAN proporcionada por la alcaldía, el sistema queda sujeto a las condiciones de cobertura, ancho de banda y políticas de seguridad impuestas por la administración de la red, factores que podrían afectar la continuidad del servicio, la velocidad de transmisión de datos y la confiabilidad de las notificaciones.
+
+Finalmente, la integración de múltiples sensores en un solo sistema requiere una calibración periódica para asegurar la coherencia de los datos, lo que representa un desafío adicional en términos de mantenimiento.
 
 ---
 
@@ -56,17 +65,35 @@ Durante la fase previa del challenge se creó un dispositivo IoT con el objetivo
 ### UML propuesto
 
 ### Definición de umbrales
-xd
+Se requirió definir valores de referencia o límites para cada variable medida. Estos umbrales permiten identificar cuándo un cambio en las condiciones del terreno o del clima representa un riesgo real y debe generar una alerta. Establecerlos de forma adecuada asegura que las alarmas no se activen por pequeñas variaciones normales del ambiente, pero sí respondan rápidamente cuando la pendiente, la lluvia o la humedad superen niveles que indiquen posible inestabilidad en el talud. A continuación se describen estos umbrales en una tabla.
 
-#### Lluvia
+tabla de umbrales y reglas
 
-#### Humedad del suelo
+| subsistema | constante / regla | valor | significado |
+|---|---|---:|---|
+| lluvia (intensidad) | RAIN_ADC_DRY | 4000 | lectura ADC en seco (alto) para mapear a 0% mojado |
+|  | RAIN_ADC_WET | 1200 | lectura ADC muy mojado (bajo) para mapear a 100% mojado |
+|  | RAIN_HOLD_MS | 4000 ms | condición debe sostenerse 4 s para declarar riesgo |
+|  | RAIN_RISK_PERCENT | 70 % | umbral de % de lluvia para riesgo si persiste hold |
+| lluvia (binario) | RAIN_WET_ADC_THRESH | 1600 | promedio ADC < 1600 ⇒ mojado (con hold) |
+| suelo (humedad) | SOIL_WET_ADC_CAP | 1800 | sensor capacitivo: ADC < 1800 ⇒ muy húmedo |
+|  | SOIL_WET_ADC_RES | 2800 | sensor resistivo: ADC > 2800 ⇒ muy húmedo |
+|  | SOIL_HOLD_MS | 5000 ms | requiere 5 s de humedad sostenida |
+| vibración | VIB_WINDOW_MS | 2000 ms | ventana para contar pulsos |
+|  | VIB_PULSES_RISK | 3 | ≥3 pulsos en 2 s ⇒ evento relevante |
+|  | VIB_HOLD_MS | 3000 ms | mantiene riesgo 3 s tras evento |
+| inclinación / IMU | TILT_ABS_DEG_THRESH | 12° | umbral de inclinación absoluta (roll o pitch relativos) |
+|  | TILT_RATE_DEG_PER_H | 0.20 °/h | umbral de tasa de cambio lenta |
+|  | SHOCK_G_THRESH | 0.80 g | desviación respecto a 1 g para shock/golpe |
+|  | IMU_WARMUP_MS | 800 ms | calentamiento antes del baseline |
+|  | IMU_BASELINE_MS | 2000 ms | duración de muestreo del baseline |
+|  | RATE_MIN_DT_MS | 1000 ms | mínimo Δt entre estimaciones de tasa |
+| fusión de riesgos | regla de colores | — | rojo si ≥3 riesgos; amarillo si =2; verde si ≤1 |
+| buzzer | BUZZ_PERIOD_MS | 300 ms | beep on/off cada 300 ms solo en rojo |
+| adc/promedios | MovingAvg | 10 muestras | suavizado de lluvia/suelo antes de decidir |
 
-#### Vibración
 
-#### Inclinación
-
-### Código de detección y procesamiento
+### Código de medición y procesamiento
 En este proyecto los sensores entregan valores que suelen variar mucho por ruido eléctrico y condiciones del entorno. Para poder usar esas lecturas de manera confiable se definen parámetros de calibración y también se aplican técnicas de suavizado que reducen las variaciones rápidas.  
 
 A continuación se analiza el código que corresponde a cada uno de los diferentes sensores: lluvia, humedad de suelo, inclinación y vibración. En cada caso se establecen valores de referencia y una lógica para transformar la lectura del sensor en un dato más claro como un porcentaje o una señal de riesgo. Además se analiza el código del dashboard y servidor embebido.
