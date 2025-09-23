@@ -67,7 +67,7 @@ Durante la fase previa del challenge se creó un dispositivo IoT con el objetivo
 ### Definición de umbrales
 Se requirió definir valores de referencia o límites para cada variable medida. Estos umbrales permiten identificar cuándo un cambio en las condiciones del terreno o del clima representa un riesgo real y debe generar una alerta. Establecerlos de forma adecuada asegura que las alarmas no se activen por pequeñas variaciones normales del ambiente, pero sí respondan rápidamente cuando la pendiente, la lluvia o la humedad superen niveles que indiquen posible inestabilidad en el talud. A continuación se describen estos umbrales en una tabla.
 
-tabla de umbrales y reglas
+#### Tabla de umbrales
 
 | subsistema | constante / regla | valor | significado |
 |---|---|---:|---|
@@ -92,6 +92,26 @@ tabla de umbrales y reglas
 | buzzer | BUZZ_PERIOD_MS | 300 ms | beep on/off cada 300 ms solo en rojo |
 | adc/promedios | MovingAvg | 10 muestras | suavizado de lluvia/suelo antes de decidir |
 
+#### Justificación de los umbrales
+
+1. Humedad de suelo – tipo capacitivo vs resistivo
+   Los sensores capacitivos miden la humedad del suelo mediante la constante dieléctrica del suelo, que cambia con la cantidad de agua presente. Son más resistentes a la corrosión y tienen una respuesta más estable frente a sales y condiciones variables del suelo. Los sensores resistivos dependen de la conductividad eléctrica: en suelo húmedo la conductividad sube (resistencia baja) y en suelo seco baja. Estas diferencias justifican usar distintos umbrales (uno bajo para capacitivo, otro alto para resistivo) [6].
+
+2. Sensores de lluvia – salida analógica / digital y tiempo de persistencia (“hold time”)
+   Módulos comunes como el YL-83 / FC-37 usan un comparador que produce una salida digital/lógica cuando la placa se moja, y también salida analógica que varía con gotas o cantidad de agua. La señal analógica en seco es alta y cae con precipitación. Para evitar falsos positivos causados por gotas aisladas o ruido, se introduce un período de tiempo mínimo (hold time) durante el cual la condición “mojado” debe mantenerse antes de declarar riesgo [4]. 
+
+3. Vibración – ventanas temporales y cantidad mínima de impulsos
+   Para distinguir vibraciones relevantes de ruido o eventos aislados, se usan ventanas de muestreo cortas (por ejemplo 2 segundos) y se exige un número mínimo de pulsos (por ejemplo ≥3) durante esa ventana. Esto permite filtrar vibraciones esporádicas que no implican riesgo. Luego se mantiene la señal de “vibración activa” un tiempo extra (hold) para que el sistema considere la vibración en la decisión de riesgo.  
+
+4. Inclinación / IMU – ángulo absoluto, tasa de cambio, shock  
+   - Los sensores IMU como MPU6050 miden aceleraciones en los ejes: cuando el vector total de aceleración difiere mucho de 1 g, puede indicar choque o movimiento brusco. Esa desviación se usa como umbral de “shock” [5].
+
+   - Los rangos de acelerómetro del MPU6050 pueden configurarse en ±2g, ±4g, ±8g, etc. Para detectar choques más suaves, un umbral de ~0.8 g de desviación con respecto a gravedad es razonable. Referencia: especificaciones del MPU-6000/MPU-6050, sección de detección de movimiento (“Motion Interrupt / Motion Detection”) permiten configurar umbrales de aceleración y duración para distinguir movimiento significativo [5].
+ 
+   - En cuanto al ángulo absoluto, sirve para detectar inclinaciones físicas del objeto o subsuelo, útiles en monitoreo y alertas de deslizamiento. La tasa de cambio (por ejemplo 0.20 °/hora) permite detectar movimientos lentos de “fluencia” o deformación progresiva, aún sin grandes ángulos instantáneos. En varios estudios de monitoreo de deslizamientos se usa la inclinación y su velocidad como indicadores tempranos, aunque los valores exactos dependen del terreno y la sensibilidad del sensor [11].
+
+6. Períodos de hold (persistencia temporal) 
+   Se usan para lluvia, suelo, vibración: asegurar que la condición que indica riesgo se mantenga un cierto tiempo antes de disparar alerta. Esto mitiga ruido, fluctuaciones rápidas, gotas aisladas, variaciones del ADC, etc. En dispositivos de medición ambiental o de sensores baratos es una práctica estándar.
 
 ### Código de medición y procesamiento
 En este proyecto los sensores entregan valores que suelen variar mucho por ruido eléctrico y condiciones del entorno. Para poder usar esas lecturas de manera confiable se definen parámetros de calibración y también se aplican técnicas de suavizado que reducen las variaciones rápidas.  
@@ -167,6 +187,8 @@ Estos fragmentos de código forman parte de el sistema de detección de lluvia m
 [9] “ESP32 Useful Wi-Fi Library Functions (Arduino IDE) | Random Nerd Tutorials,” Feb. 12, 2021. https://randomnerdtutorials.com/esp32-useful-wi-fi-functions-arduino/
 
 [10] L. Llamas, “What are and how to use interrupts in Arduino,” Luis Llamas, Apr. 28, 2016. https://www.luisllamas.es/en/what-are-how-use-arduino-interrupts/ (accessed Sep. 23, 2025).
+‌
+[11] M. Fukuhara, T. Uchimura, L. Wang, S. Tao, and J. Tang, “Study on the Prediction of Slope Failure and Early Warning Thresholds Based on Model Tests,” Geotechnics, vol. 4, no. 1, pp. 1–17, Dec. 2023, doi: https://doi.org/10.3390/geotechnics4010001.
 ‌
 ‌
 ‌
