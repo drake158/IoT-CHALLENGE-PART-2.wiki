@@ -31,23 +31,23 @@ Para el desarrollo del prototipo IoT de detección de deslizamientos se tuvieron
 ### Criterios de diseño establecidos
 Los criterios de diseño definidos para el prototipo fueron los siguientes:
 
-1. Numero de variables mínimas: el sistema debe integrar al menos tres señales independientes (inclinación, lluvia, humedad/vibración) para validar una alerta.
+> 1. Numero de variables mínimas: el sistema debe integrar al menos tres señales independientes (inclinación, lluvia, humedad/vibración) para validar una alerta.
 
-2. Lógica de fusión: la activación de las alarmas debe depender de las multiples variables medidas.
+> 2. Lógica de fusión: la activación de las alarmas debe depender de las multiples variables medidas.
 
-3. Notificaciones "in situ": se implentarán notificaciones en el lugar de medida, en este caso se utilizarían luces LED, un buzzer y una pantalla OLED con las variables medidas.
+> 3. Notificaciones "in situ": se implentarán notificaciones en el lugar de medida, en este caso se utilizarían luces LED, un buzzer y una pantalla OLED con las variables medidas.
 
-4. Red embebida: el tablero de control debe estár alojado en un servidor embebido en la ESP-32.
+> 4. Red embebida: el tablero de control debe estár alojado en un servidor embebido en la ESP-32.
 
-5. Acceso restringido: el tablero de control solo estará disponible para dispositivos conectados a la red Wi-Fi de la Alcaldía.
+> 5. Acceso restringido: el tablero de control solo estará disponible para dispositivos conectados a la red Wi-Fi de la Alcaldía.
 
-6. Visualización de información: el tablero debe mostrar valores actuales de cada variable y un histórico reciente en forma de lista o gráfica. 
+> 6. Visualización de información: el tablero debe mostrar valores actuales de cada variable y un histórico reciente en forma de lista o gráfica. 
 
-7. Notificación doble: el sistema debe generar alerta local y alerta en el tablero de control. 
+> 7. Notificación doble: el sistema debe generar alerta local y alerta en el tablero de control. 
 
-8. Desactivación de alarmas: por medio de el dashboard se debe poder desactivar las alarmas en sitio.
+> 8. Desactivación de alarmas: por medio de el dashboard se debe poder desactivar las alarmas en sitio.
 
-9. Ejecución en tiempo real: las lecturas de sensores deben realizarse desde una rutina de interrupción (ISR) o un hilo paralelo para no afectar la respuesta del sistema.
+> 9. Ejecución en tiempo real: las lecturas de sensores deben realizarse desde una rutina de interrupción (ISR) o un hilo paralelo para no afectar la respuesta del sistema.
 
 ---
 
