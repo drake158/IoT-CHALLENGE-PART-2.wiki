@@ -1,6 +1,8 @@
-# Introducción
+# Estructura de la documentación
+---
+# Resumen
 Durante esta etapa del challenge, se retomará el dispositivo IoT diseñado previamente y se le implementará la conectividad mediante un embedded server [1]. A través de este servidor, cualquier dispositivo conectado a la red local generada por la ESP-32 podrá acceder a un dashboard, el cual desplegará datos históricos recopilados por los sensores, información en tiempo real, notificaciones y una funcionalidad para desactivar las alarmas que se activen en el sitio de medición. A continuación se presentará el proceso de diseño previo y el desarrollo de las nuevas funcionalidades de conectividad.
-
+---
 # Justificación
 La integración de un servidor embebido en el dispositivo se justifica por su capacidad de procesar datos localmente, reducir la dependencia de la conectividad externa y garantizar la continuidad del servicio en entornos críticos.
 
@@ -9,54 +11,98 @@ En primer lugar, el uso de un servidor embebido permite que los datos de los sen
 Otra ventaja clave es la resiliencia ante fallos de red. Como evidencia el estudio "Landslide Monitoring and Early Warning System based on Edge Computing" la operación local del sistema con servidores intermedios permite mantener el registro de datos y la activación de alertas, incluso cuando la red móvil presenta interrupciones temporales [2].
 
 Finalmente, estudios recientes resaltan que los sistemas IoT aplicados a deslizamientos no solo deben ser tecnológicamente eficientes, sino también autónomos y de bajo costo, para poder implementarse en comunidades vulnerables donde la infraestructura es limitada. El procesamiento local mediante servidores embebidos es, por tanto, una solución práctica que fortalece la efectividad de los sistemas de alerta temprana y aporta directamente a la reducción de riesgos de desastre [3].
+---
+# Solución Propuesta
+--
+## Críterios de diseño y estándares
+### Estándares de ingeniería aplicados
+Para el desarrollo del prototipo IoT de detección de deslizamientos se tuvieron en cuenta los siguientes estandares básicos de ingeniería:
 
-# Diseño previo del dispositivo IoT
-Durante la fase previa del challenge se creó un dispositivo IoT con el objetivo de captar diferentes variables del ambiente como la humedad del suelo, la lluvia, la inclinación del suelo y las vibraciones mediante sensores como el Raindrop Detector [4], MPU6050 (acelerómetro) [5] , FC-28 (humedad del suelo) [6] y el SW-420 (vibración) [7]. A partir de los datos captados mediante estos sensores se implementó una lógica de fusión que compara y combina las variables para determinar el nivel de alerta que se va a emitir. Todas las alertas de esta primera fase eran "in situ", es decir, en el lugar de la medida. En este caso se implementaron alertas de color mediante luces LED (roja, amarilla y verde, dependiendo de el nivel de alerta) y un buzzer para complementar la alerta visual.
+- Seguridad electrica: se emplean dispositivos de bajo voltaje (3.3V y 5V), lo cual evita riesgos electricos para usuarios y operadores.  
+- Proteccion ambiental: los sensores y componentes estarán protegidos en una caja plástica con nivel de sellado básico, lo que reduce afectaciones por lluvia y polvo.  
+- Confiabilidad: se implementa la lectura de al menos tres variables diferentes (inclinación, lluvia y humedad/vibración), de modo que la alerta no dependa de una única variabale.  
+- Compatibilidad de red: el sistema utiliza un servidor web embebido en el ESP32 que solo funciona dentro de la red de la Alcaldía, cumpliendo con la restricción planteada.  
+- Usabilidad: el tablero de control es accesible desde cualquier navegador en un PC o celular conectado a la WLAN, sin necesidad de instalar software adicional.  
 
-## Lógica de fusión de las alertas
-Para la activación de las alarmas se implementó una lógica de fusión y comparación entre variables. En este apartado se observaran los thresholds de cada medida y posterior las comparaciones para activación de cada nivel de alarma.
+### Criterios de diseño establecidos
+Los criterios de diseño definidos para el prototipo fueron los siguientes:
 
-### Thresholds
+1. Numero de variables mínimas: el sistema debe integrar al menos tres señales independientes (inclinación, lluvia, humedad/vibración) para validar una alerta. 
+2. Lógica de fusión: la activación de las alarmas debe depender de las multiples variables medidas.
+3. Notificaciones "in situ": se implentarán notificaciones en el lugar de medida, en este caso se utilizarían luces LED, un buzzer y una pantalla OLED con las variables medidas.
+4. Red embebida: el tablero de control debe estár alojado en un servidor embebido en la ESP-32.
+5. Acceso restringido: el tablero de control solo estará disponible para dispositivos conectados a la red Wi-Fi de la Alcaldía.
+6. Visualización de información: el tablero debe mostrar valores actuales de cada variable y un histórico reciente en forma de lista o gráfica.  
+7. Notificación doble: el sistema debe generar alerta local y alerta en el tablero de control. 
+8. Desactivación de alarmas: por medio de el dashboard se debe poder desactivar las alarmas en sitio.
+9. Ejecución en tiempo real: las lecturas de sensores deben realizarse desde una rutina de interrupción (ISR) o un hilo paralelo para no afectar la respuesta del sistema. 
+---
+## Restricciones de diseño
+
+---
+## Diseño del sistema IoT
+### Diseño previo del dispositivo IoT
+Durante la fase previa del challenge se creó un dispositivo IoT con el objetivo de captar diferentes variables del ambiente como la humedad del suelo, la lluvia, la inclinación del suelo y las vibraciones mediante sensores como el Raindrop Detector [4], MPU6050 (acelerómetro) [5] , FC-28 (humedad del suelo) [6] y el SW-420 (vibración) [7]. En contraste con la fase anterior, ahora la medida de las variables se hacen en ISR (Interrupt service routine) para mejorar el rendimiento del programa y asegurando que las mediciones se tomen en tiempo real, es decir, cuando un pin detecte input toma la medida imediatamente a través de un ISR [10]. A partir de los datos captados mediante los sensores se implementó una lógica de fusión que compara y combina las variables para determinar el nivel de alerta que se va a emitir. Todas las alertas de esta primera fase eran "in situ", es decir, en el lugar de la medida. En este caso se implementaron alertas de color mediante luces LED (roja, amarilla y verde, dependiendo de el nivel de alerta) y un buzzer para complementar la alerta visual, además la representación visual de las variabes mediante una pantalla OLED. Posterior se determinó el uso de la ESP-32 en modo STA (station mode) [9], de esta manera la ESP-32 tiene la capacidad de acceder a la WLAN de la Alcaldía (simulada con el hotspot móvil) y así solo los usuarios conectados direactamente a la red de la Alcaldía pueden acceder al dashboard ya que este se aloja en un servidor embebido dentro de la ESP-32. 
+
+### Diagrama de arquitectura (software y hardware)
+
+### UML propuesto
+
+### Definición de umbrales
+xd
+
 #### Lluvia
 
-``` cpp
-//---- Calibración lluvia (intensidad)
-int RAIN_ADC_DRY = 4000;     // seco ≈ alto
-int RAIN_ADC_WET = 1200;     // muy mojado ≈ bajo
-const uint32_t RAIN_HOLD_MS = 4000;
+#### Humedad del suelo
 
-//---- Lluvia binario
-const int   RAIN_WET_ADC_THRESH  = 1600;
-```
+#### Vibración
 
-``` cpp
-float mapWetPercentFromADC(int adc, int dryADC, int wetADC){
-  if(wetADC >= dryADC) wetADC = dryADC - 1;
-  adc = constrain(adc, wetADC, dryADC);
-  float pct = (float)(dryADC - adc) / (float)(dryADC - wetADC) * 100.0f;
-  return clampf(pct, 0, 100);
-}
-```
+#### Inclinación
+
+### Código de detección y procesamiento
+En este proyecto los sensores entregan valores que suelen variar mucho por ruido eléctrico y condiciones del entorno. Para poder usar esas lecturas de manera confiable se definen parámetros de calibración y también se aplican técnicas de suavizado que reducen las variaciones rápidas.  
+
+A continuación se analiza el código que corresponde a cada uno de los diferentes sensores: lluvia, humedad de suelo, inclinación y vibración. En cada caso se establecen valores de referencia y una lógica para transformar la lectura del sensor en un dato más claro como un porcentaje o una señal de riesgo. Además se analiza el código del dashboard y servidor embebido.
+
+Además se usa una estructura llamada RunnningAverage, extraído de la librería RunningAvergae.h, que implementa un promedio móvil simple. Esta guarda las últimas N (en este caso 10) lecturas en un arreglo circular, mantiene la suma y devuelve el promedio actualizado en cada nueva entrada. Con esto se eliminan picos de ruido y se obtiene un valor más estable para la toma de decisiones [8].  
 
 ``` cpp
-bool rainRisk = false; float rainPct = 0.0f;
-  if(RAIN_MODE_BINARY){
-    bool rainWetNow = (rainAvg.avg() < RAIN_WET_ADC_THRESH);
-    static unsigned long rainSince=0;
-    if(rainWetNow){ if(rainSince==0) rainSince=tnow; } else { rainSince=0; }
-    rainRisk = (rainSince>0 && tnow - rainSince >= RAIN_HOLD_MS);
-    rainPct = rainWetNow ? 100.0f : 0.0f;
-  } else {
-    rainPct = mapWetPercentFromADC((int)rainAvg.avg(), RAIN_ADC_DRY, RAIN_ADC_WET);
-    const float RAIN_RISK_PERCENT = 70.0f;
-    static unsigned long rainHighSince=0;
-    bool highNow = (rainPct >= RAIN_RISK_PERCENT);
-    if(highNow){ if(rainHighSince==0) rainHighSince=tnow; } else { rainHighSince=0; }
-    rainRisk = (rainHighSince>0 && tnow - rainHighSince >= RAIN_HOLD_MS);
-  }
+#include "movingAvg.h" 
+
+//---- Promedios móviles usando movingAvg
+movingAvg rainAvg(10, true);   // “interval”=10 lecturas; “avoidDivByZero”=true para que getAvg() antes de tener datos regrese 0
+movingAvg soilAvg(10, true);
 ``` 
 
+#### Lluvia
+Estos fragmentos de código forman parte de el sistema de detección de lluvia mediante el Raindrops Detector [4], y cada bloque cumple una función específica dentro del proceso: calibración, cálculo de humedad y evaluación del riesgo de lluvia.
 
+#### Humedad del suelo
+
+#### Vibración
+
+#### Inclinación
+
+#### Servidor embebido
+
+#### Dashboard
+
+### Combinación de señales
+---
+# Experimentación
+## Configuración experimental
+## Resultados
+## Análisis de resultados
+---
+# Autoevaluación del protócolo de pruebas
+---
+# Conclusiones
+---
+# Anexos
+## Código fuente
+## UML
+## Diagrama de bloques
+---
 # Referencias
 [1] “ESP32 Web Server - Arduino IDE | Random Nerd Tutorials,” Jul. 16, 2018. https://randomnerdtutorials.com/esp32-web-server-arduino-ide/
 
@@ -71,3 +117,12 @@ bool rainRisk = false; float rainPct = 0.0f;
 [6] Play with Circuit, “Interfacing Soil Moisture Sensor With Arduino,” Medium, Jul. 24, 2024. https://medium.com/@playwithcircuit/interfacing-soil-moisture-sensor-with-arduino-be0e491b1a05 (accessed Sep. 22, 2025).
 ‌
 [7] “Lección 24: Módulo Sensor de Vibración (SW-420) — documentación de SunFounder Universal Maker Sensor Kit -,” Sunfounder.com, 2025. https://docs.sunfounder.com/projects/umsk/es/latest/03_esp32/esp32_lesson24_vibration_sensor.html#esp32-lesson24-vibration-sensor (accessed Sep. 22, 2025).
+
+[8] JChristensen, “GitHub - JChristensen/movingAvg: A simple Arduino library for calculating moving averages.,” GitHub, Nov. 04, 2024. https://github.com/JChristensen/movingAvg
+
+[9] “ESP32 Useful Wi-Fi Library Functions (Arduino IDE) | Random Nerd Tutorials,” Feb. 12, 2021. https://randomnerdtutorials.com/esp32-useful-wi-fi-functions-arduino/
+
+[10] L. Llamas, “What are and how to use interrupts in Arduino,” Luis Llamas, Apr. 28, 2016. https://www.luisllamas.es/en/what-are-how-use-arduino-interrupts/ (accessed Sep. 23, 2025).
+‌
+‌
+‌
