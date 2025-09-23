@@ -39,8 +39,10 @@ Los criterios de diseño definidos para el prototipo fueron los siguientes:
 6. Visualización de información: el tablero debe mostrar valores actuales de cada variable y un histórico reciente en forma de lista o gráfica.  
 7. Notificación doble: el sistema debe generar alerta local y alerta en el tablero de control. 
 8. Desactivación de alarmas: por medio de el dashboard se debe poder desactivar las alarmas en sitio.
-9. Ejecución en tiempo real: las lecturas de sensores deben realizarse desde una rutina de interrupción (ISR) o un hilo paralelo para no afectar la respuesta del sistema. 
+9. Ejecución en tiempo real: las lecturas de sensores deben realizarse desde una rutina de interrupción (ISR) o un hilo paralelo para no afectar la respuesta del sistema.
+
 ---
+
 ## Restricciones de diseño
 Desde el punto de vista económico, se identificaron limitaciones relacionadas con la calidad de los sensores empleados. Aunque los componentes utilizados cumplen con los requisitos mínimos establecidos, la incorporación de sensores de mayor precisión permitiría mejorar la capacidad de detección, generar alertas más tempranas y disminuir la probabilidad de activaciones innecesarias del sistema de alarma.
 
@@ -55,7 +57,7 @@ Finalmente, la integración de múltiples sensores en un solo sistema requiere u
 ---
 
 ## Diseño del sistema IoT
-### Diseño previo del dispositivo IoT
+### Diseño preliminar del dispositivo IoT
 Durante la fase previa del challenge se creó un dispositivo IoT con el objetivo de captar diferentes variables del ambiente como la humedad del suelo, la lluvia, la inclinación del suelo y las vibraciones mediante sensores como el Raindrop Detector [4], MPU6050 (acelerómetro) [5] , FC-28 (humedad del suelo) [6] y el SW-420 (vibración) [7]. En contraste con la fase anterior, ahora la medida de las variables se hacen en ISR (Interrupt service routine) para mejorar el rendimiento del programa y asegurando que las mediciones se tomen en tiempo real, es decir, cuando un pin detecte input toma la medida imediatamente a través de un ISR [10]. A partir de los datos captados mediante los sensores se implementó una lógica de fusión que compara y combina las variables para determinar el nivel de alerta que se va a emitir. Todas las alertas de esta primera fase eran "in situ", es decir, en el lugar de la medida. En este caso se implementaron alertas de color mediante luces LED (roja, amarilla y verde, dependiendo de el nivel de alerta) y un buzzer para complementar la alerta visual, además la representación visual de las variabes mediante una pantalla OLED. Posterior se determinó el uso de la ESP-32 en modo STA (station mode) [9], de esta manera la ESP-32 tiene la capacidad de acceder a la WLAN de la Alcaldía (simulada con el hotspot móvil) y así solo los usuarios conectados direactamente a la red de la Alcaldía pueden acceder al dashboard ya que este se aloja en un servidor embebido dentro de la ESP-32. 
 
 ### Diagrama de arquitectura (software y hardware)
@@ -86,29 +88,27 @@ Se requirió definir valores de referencia o límites para cada variable medida.
 |  | IMU_WARMUP_MS | 800 ms | calentamiento antes del baseline |
 |  | IMU_BASELINE_MS | 2000 ms | duración de muestreo del baseline |
 |  | RATE_MIN_DT_MS | 1000 ms | mínimo Δt entre estimaciones de tasa |
-| fusión de riesgos | regla de colores | — | rojo si ≥3 riesgos; amarillo si =2; verde si ≤1 |
 | buzzer | BUZZ_PERIOD_MS | 300 ms | beep on/off cada 300 ms solo en rojo |
-| adc/promedios | MovingAvg | 10 muestras | suavizado de lluvia/suelo antes de decidir |
 
 #### Justificación de los umbrales
 
-1. Humedad de suelo – tipo capacitivo vs resistivo
+1. Humedad de suelo
    Los sensores capacitivos miden la humedad del suelo mediante la constante dieléctrica del suelo, que cambia con la cantidad de agua presente. Son más resistentes a la corrosión y tienen una respuesta más estable frente a sales y condiciones variables del suelo. Los sensores resistivos dependen de la conductividad eléctrica: en suelo húmedo la conductividad sube (resistencia baja) y en suelo seco baja. Estas diferencias justifican usar distintos umbrales (uno bajo para capacitivo, otro alto para resistivo) [6].
 
-2. Sensores de lluvia – salida analógica / digital y tiempo de persistencia (“hold time”)
+2. Sensores de lluvia
    Módulos comunes como el YL-83 / FC-37 usan un comparador que produce una salida digital/lógica cuando la placa se moja, y también salida analógica que varía con gotas o cantidad de agua. La señal analógica en seco es alta y cae con precipitación. Para evitar falsos positivos causados por gotas aisladas o ruido, se introduce un período de tiempo mínimo (hold time) durante el cual la condición “mojado” debe mantenerse antes de declarar riesgo [4]. 
 
-3. Vibración – ventanas temporales y cantidad mínima de impulsos
+3. Vibración
    Para distinguir vibraciones relevantes de ruido o eventos aislados, se usan ventanas de muestreo cortas (por ejemplo 2 segundos) y se exige un número mínimo de pulsos (por ejemplo ≥3) durante esa ventana. Esto permite filtrar vibraciones esporádicas que no implican riesgo. Luego se mantiene la señal de “vibración activa” un tiempo extra (hold) para que el sistema considere la vibración en la decisión de riesgo.  
 
-4. Inclinación / IMU – ángulo absoluto, tasa de cambio, shock  
+4. Inclinación
    - Los sensores IMU como MPU6050 miden aceleraciones en los ejes: cuando el vector total de aceleración difiere mucho de 1 g, puede indicar choque o movimiento brusco. Esa desviación se usa como umbral de “shock” [5].
 
    - Los rangos de acelerómetro del MPU6050 pueden configurarse en ±2g, ±4g, ±8g, etc. Para detectar choques más suaves, un umbral de ~0.8 g de desviación con respecto a gravedad es razonable. Referencia: especificaciones del MPU-6000/MPU-6050, sección de detección de movimiento (“Motion Interrupt / Motion Detection”) permiten configurar umbrales de aceleración y duración para distinguir movimiento significativo [5].
  
    - En cuanto al ángulo absoluto, sirve para detectar inclinaciones físicas del objeto o subsuelo, útiles en monitoreo y alertas de deslizamiento. La tasa de cambio (por ejemplo 0.20 °/hora) permite detectar movimientos lentos de “fluencia” o deformación progresiva, aún sin grandes ángulos instantáneos. En varios estudios de monitoreo de deslizamientos se usa la inclinación y su velocidad como indicadores tempranos, aunque los valores exactos dependen del terreno y la sensibilidad del sensor [11].
 
-6. Períodos de hold (persistencia temporal) 
+5. Períodos de hold (persistencia temporal) 
    Se usan para lluvia, suelo, vibración: asegurar que la condición que indica riesgo se mantenga un cierto tiempo antes de disparar alerta. Esto mitiga ruido, fluctuaciones rápidas, gotas aisladas, variaciones del ADC, etc. En dispositivos de medición ambiental o de sensores baratos es una práctica estándar.
 
 ### Código de medición y procesamiento
