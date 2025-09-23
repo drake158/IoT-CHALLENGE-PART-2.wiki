@@ -73,6 +73,8 @@ Durante la fase previa del challenge se creó un dispositivo IoT con el objetivo
 
 ### UML propuesto
 
+### Esquemáticos de interconexión
+
 ### Definición de umbrales
 Se requirió definir valores de referencia o límites para cada variable medida. Estos umbrales permiten identificar cuándo un cambio en las condiciones del terreno o del clima representa un riesgo real y debe generar una alerta. Establecerlos de forma adecuada asegura que las alarmas no se activen por pequeñas variaciones normales del ambiente, pero sí respondan rápidamente cuando la pendiente, la lluvia o la humedad superen niveles que indiquen posible inestabilidad en el talud. A continuación se describen estos umbrales en una tabla.
 
@@ -171,6 +173,7 @@ Estos fragmentos de código forman parte de el sistema de detección de lluvia m
 ## Código fuente
 ## UML
 ## Diagrama de bloques
+## Esquemáticos de interconexión
 
 ---
 
