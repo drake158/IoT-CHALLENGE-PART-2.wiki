@@ -13,9 +13,13 @@ En primer lugar, el uso de un servidor embebido permite que los datos de los sen
 Otra ventaja clave es la resiliencia ante fallos de red. Como evidencia el estudio "Landslide Monitoring and Early Warning System based on Edge Computing" la operación local del sistema con servidores intermedios permite mantener el registro de datos y la activación de alertas, incluso cuando la red móvil presenta interrupciones temporales [2].
 
 Finalmente, estudios recientes resaltan que los sistemas IoT aplicados a deslizamientos no solo deben ser tecnológicamente eficientes, sino también autónomos y de bajo costo, para poder implementarse en comunidades vulnerables donde la infraestructura es limitada. El procesamiento local mediante servidores embebidos es, por tanto, una solución práctica que fortalece la efectividad de los sistemas de alerta temprana y aporta directamente a la reducción de riesgos de desastre [3].
+
 ---
+
 # Solución Propuesta
---
+
+---
+
 ## Críterios de diseño y estándares
 ### Estándares de ingeniería aplicados
 Para el desarrollo del prototipo IoT de detección de deslizamientos se tuvieron en cuenta los siguientes estandares básicos de ingeniería:
@@ -42,6 +46,7 @@ Los criterios de diseño definidos para el prototipo fueron los siguientes:
 ## Restricciones de diseño
 
 ---
+
 ## Diseño del sistema IoT
 ### Diseño previo del dispositivo IoT
 Durante la fase previa del challenge se creó un dispositivo IoT con el objetivo de captar diferentes variables del ambiente como la humedad del suelo, la lluvia, la inclinación del suelo y las vibraciones mediante sensores como el Raindrop Detector [4], MPU6050 (acelerómetro) [5] , FC-28 (humedad del suelo) [6] y el SW-420 (vibración) [7]. En contraste con la fase anterior, ahora la medida de las variables se hacen en ISR (Interrupt service routine) para mejorar el rendimiento del programa y asegurando que las mediciones se tomen en tiempo real, es decir, cuando un pin detecte input toma la medida imediatamente a través de un ISR [10]. A partir de los datos captados mediante los sensores se implementó una lógica de fusión que compara y combina las variables para determinar el nivel de alerta que se va a emitir. Todas las alertas de esta primera fase eran "in situ", es decir, en el lugar de la medida. En este caso se implementaron alertas de color mediante luces LED (roja, amarilla y verde, dependiendo de el nivel de alerta) y un buzzer para complementar la alerta visual, además la representación visual de las variabes mediante una pantalla OLED. Posterior se determinó el uso de la ESP-32 en modo STA (station mode) [9], de esta manera la ESP-32 tiene la capacidad de acceder a la WLAN de la Alcaldía (simulada con el hotspot móvil) y así solo los usuarios conectados direactamente a la red de la Alcaldía pueden acceder al dashboard ya que este se aloja en un servidor embebido dentro de la ESP-32. 
@@ -90,21 +95,31 @@ Estos fragmentos de código forman parte de el sistema de detección de lluvia m
 #### Dashboard
 
 ### Combinación de señales
+
 ---
+
 # Experimentación
 ## Configuración experimental
 ## Resultados
 ## Análisis de resultados
+
 ---
+
 # Autoevaluación del protócolo de pruebas
+
 ---
+
 # Conclusiones
+
 ---
+
 # Anexos
 ## Código fuente
 ## UML
 ## Diagrama de bloques
+
 ---
+
 # Referencias
 [1] “ESP32 Web Server - Arduino IDE | Random Nerd Tutorials,” Jul. 16, 2018. https://randomnerdtutorials.com/esp32-web-server-arduino-ide/
 
