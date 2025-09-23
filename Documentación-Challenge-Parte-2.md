@@ -14,7 +14,47 @@ Finalmente, estudios recientes resaltan que los sistemas IoT aplicados a desliza
 Durante la fase previa del challenge se creó un dispositivo IoT con el objetivo de captar diferentes variables del ambiente como la humedad del suelo, la lluvia, la inclinación del suelo y las vibraciones mediante sensores como el Raindrop Detector [4], MPU6050 (acelerómetro) [5] , FC-28 (humedad del suelo) [6] y el SW-420 (vibración) [7]. A partir de los datos captados mediante estos sensores se implementó una lógica de fusión que compara y combina las variables para determinar el nivel de alerta que se va a emitir. Todas las alertas de esta primera fase eran "in situ", es decir, en el lugar de la medida. En este caso se implementaron alertas de color mediante luces LED (roja, amarilla y verde, dependiendo de el nivel de alerta) y un buzzer para complementar la alerta visual.
 
 ## Lógica de fusión de las alertas
+Para la activación de las alarmas se implementó una lógica de fusión y comparación entre variables. En este apartado se observaran los thresholds de cada medida y posterior las comparaciones para activación de cada nivel de alarma.
 
+### Thresholds
+#### Lluvia
+
+``` cpp
+//---- Calibración lluvia (intensidad)
+int RAIN_ADC_DRY = 4000;     // seco ≈ alto
+int RAIN_ADC_WET = 1200;     // muy mojado ≈ bajo
+const uint32_t RAIN_HOLD_MS = 4000;
+
+//---- Lluvia binario
+const int   RAIN_WET_ADC_THRESH  = 1600;
+```
+
+``` cpp
+float mapWetPercentFromADC(int adc, int dryADC, int wetADC){
+  if(wetADC >= dryADC) wetADC = dryADC - 1;
+  adc = constrain(adc, wetADC, dryADC);
+  float pct = (float)(dryADC - adc) / (float)(dryADC - wetADC) * 100.0f;
+  return clampf(pct, 0, 100);
+}
+```
+
+``` cpp
+bool rainRisk = false; float rainPct = 0.0f;
+  if(RAIN_MODE_BINARY){
+    bool rainWetNow = (rainAvg.avg() < RAIN_WET_ADC_THRESH);
+    static unsigned long rainSince=0;
+    if(rainWetNow){ if(rainSince==0) rainSince=tnow; } else { rainSince=0; }
+    rainRisk = (rainSince>0 && tnow - rainSince >= RAIN_HOLD_MS);
+    rainPct = rainWetNow ? 100.0f : 0.0f;
+  } else {
+    rainPct = mapWetPercentFromADC((int)rainAvg.avg(), RAIN_ADC_DRY, RAIN_ADC_WET);
+    const float RAIN_RISK_PERCENT = 70.0f;
+    static unsigned long rainHighSince=0;
+    bool highNow = (rainPct >= RAIN_RISK_PERCENT);
+    if(highNow){ if(rainHighSince==0) rainHighSince=tnow; } else { rainHighSince=0; }
+    rainRisk = (rainHighSince>0 && tnow - rainHighSince >= RAIN_HOLD_MS);
+  }
+``` 
 
 
 # Referencias
