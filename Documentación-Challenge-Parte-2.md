@@ -158,7 +158,7 @@ Estos fragmentos de código forman parte de el sistema de detección de lluvia m
 
 ### Combinación de señales
 
-# Librerías
+### Librerías
 _Resumen_: A continuación se listan las librerías empleadas y su rol principal en el sistema (conectividad, sensores, visualización y procesamiento).
 
 * `WiFi.h` (ESP32 Arduino Core) — Manejo de la pila Wi-Fi (STA) para conectividad 802.11.
@@ -169,9 +169,7 @@ _Resumen_: A continuación se listan las librerías empleadas y su rol principal
 * `movingAvg.h` — Filtro de **promedio móvil** para suavizado de señales (lluvia/suelo).
 * `driver/adc.h` + `esp_adc_cal.h` (ESP-IDF) — Control/Calibración del ADC del ESP32.
 
----
-
-# Interfaces
+### Interfaces
 _Resumen_: Se describen las interfaces de comunicación y hardware utilizadas (red, web, buses, GPIO, temporizadores), con los pines y puntos clave para integrar sensores/actuadores y el dashboard web.
 
 * Wi-Fi (IEEE 802.11) – Modo STA  
@@ -234,10 +232,11 @@ El sistema IoT cumplió con los objetivos principales de conectividad y visualiz
 En las pruebas, los sensores respondieron de manera coherente a los estímulos simulados en la maqueta, activando alarmas y actualizando el tablero en tiempo real. Esto confirmó la pertinencia de la lógica de umbrales y la capacidad del sistema para detectar condiciones de riesgo con buena precisión, aunque el uso de sensores económicos generó cierto nivel de ruido y la conectividad dependió de la estabilidad del punto de acceso móvil.
 
 Entre las limitaciones más relevantes se identificó la necesidad de optimizar el software para evitar fragmentación de código, así como mejorar el cableado interno del prototipo para aumentar confiabilidad y mantenimiento. Aun con estas dificultades, el dispositivo demostró ser una solución funcional y escalable, que puede evolucionar con sensores de mayor precisión e infraestructura de red más robusta.
+
 ---
 
 # Retos presentados
-Al momento de programar la depuración del código se presentó mucho "código espagueti" donde programabamos y una vez funcional un código cambiado no se eliminaban los módulos editados, causando caos en el código. Además al reducir el tamaño del dispositivo se complicó el orden de los cables, un aspecto a mejorar en el dispositivo. La cuestión de falsos positivos fue importante durante la experimentación pero se pudo corregir mediante múltiples pruebas.
+Al momento de programar la depuración del código se presentó mucho "código espagueti" donde programabamos y una vez funcional un código cambiado no se eliminaban los módulos editados, causando caos en el código. Además al reducir el tamaño del dispositivo se complicó el orden de los cables, un aspecto a mejorar en el dispositivo. La cuestión de falsos positivos fue importante durante la experimentación pero se pudo corregir mediante múltiples pruebas.Otro de los retos que se presentaron fue la optimización de datos, es decir, el poder activar el silenciado y transmitir los datos captados de forma eficiente. 
 
 ---
 
