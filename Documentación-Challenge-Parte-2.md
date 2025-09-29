@@ -177,12 +177,12 @@ Estos fragmentos de código forman parte de el sistema de detección de lluvia m
 
 ## Diagrama de bloques
 
-<img width="663" height="1552" alt="Diagrama en blanco (8)" src="https://github.com/user-attachments/assets/7039fd03-b654-48e4-86b1-7705a0436e5a" />
+<img width="663" height="1552" alt="Diagrama de bloques" src="https://github.com/user-attachments/assets/7039fd03-b654-48e4-86b1-7705a0436e5a" />
 
 
 ## Esquemáticos de interconexión
 
-<img width="2025" height="810" alt="Diagrama en blanco (7)" src="https://github.com/user-attachments/assets/bcacb734-1f38-4bfe-955c-479742dafdf7" />
+<img width="2025" height="850" alt="Diagrama de conexion" src="https://github.com/user-attachments/assets/bcacb734-1f38-4bfe-955c-479742dafdf7" />
 
 
 ---
