@@ -1,5 +1,10 @@
-# Estructura de la documentación
+# Motivación
+La motivación del proyecto es contar con una alerta temprana de deslizamientos que funcione aun sin internet. En muchas zonas rurales la conexión falla y depender de la nube agrega retrasos y riesgos. Con un ESP32 y un servidor embebido el procesamiento ocurre en el lugar. Las alertas son rápidas y visibles. El dashboard está disponible dentro de la red local de la Alcaldía para quienes lo necesitan.
+
+También buscamos una solución de bajo costo y fácil de instalar. Así puede adoptarse en comunidades con pocos recursos. El proyecto además fortalece el aprendizaje en sensores, programación con interrupciones, fusión de datos y creación de interfaces simples. La base es escalable para añadir mejores sensores, mejores filtros y un enlace externo opcional sin perder la autonomía local.
+
 ---
+
 # Resumen
 Durante esta etapa del challenge, se retomará el dispositivo IoT diseñado previamente y se le implementará la conectividad mediante un embedded server [1]. A través de este servidor, cualquier dispositivo conectado a la red local generada por la ESP-32 podrá acceder a un dashboard, el cual desplegará datos históricos recopilados por los sensores, información en tiempo real, notificaciones y una funcionalidad para desactivar las alarmas que se activen en el sitio de medición. A continuación se presentará el proceso de diseño previo y el desarrollo de las nuevas funcionalidades de conectividad.
 
@@ -265,13 +270,14 @@ Al momento de programar la depuración del código se presentó mucho "código e
 ---
 
 # Conclusiones
+La solución con servidor embebido en la ESP32 cumplió el objetivo de ofrecer conectividad local y visualización en tiempo casi real sin depender de la nube, lo que favorece la resiliencia en entornos con conectividad limitada. La fusión de señales con umbrales y periodos de persistencia, junto con promedios móviles y ventanas para vibración, redujo falsos positivos y permitió alertas coherentes en las pruebas. La estimación de orientación y tasa de cambio con la IMU amplió la detección a movimientos lentos y choques, mientras que la doble notificación en sitio y en el dashboard mejoró la consciencia situacional. Persisten límites derivados de sensores económicos y recursos de la ESP32, así como la dependencia de la WLAN para acceso concurrente, pero el diseño demostró ser funcional, escalable y alineado con criterios básicos de seguridad, usabilidad y compatibilidad. Se identificaron mejoras necesarias en ordenamiento del cableado y refactorización del software para elevar mantenibilidad y confiabilidad, dejando una base reproducible para evolucionar hacia sensores de mayor precisión y despliegues de campo.
 
 ---
 
 # Anexos
 ## Código fuente
 
-```
+```cpp
 /*
   ESP32 – Alerta de deslizamientos (IMU, lluvia, suelo, vibración)
   ----------------------------------------------------------------------------
