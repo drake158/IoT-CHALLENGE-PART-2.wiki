@@ -138,16 +138,6 @@ En este proyecto los sensores entregan valores que suelen variar mucho por ruido
 
 A continuación se analiza el código que corresponde a cada uno de los diferentes sensores: lluvia, humedad de suelo, inclinación y vibración. En cada caso se establecen valores de referencia y una lógica para transformar la lectura del sensor en un dato más claro como un porcentaje o una señal de riesgo. Además se analiza el código del dashboard y servidor embebido.
 
-Además se usa una estructura llamada RunnningAverage, extraído de la librería RunningAvergae.h, que implementa un promedio móvil simple. Esta guarda las últimas N (en este caso 10) lecturas en un arreglo circular, mantiene la suma y devuelve el promedio actualizado en cada nueva entrada. Con esto se eliminan picos de ruido y se obtiene un valor más estable para la toma de decisiones [8].  
-
-``` cpp
-#include "movingAvg.h" 
-
-//---- Promedios móviles usando movingAvg
-movingAvg rainAvg(10, true);   // “interval”=10 lecturas; “avoidDivByZero”=true para que getAvg() antes de tener datos regrese 0
-movingAvg soilAvg(10, true);
-``` 
-
 #### Módulo lluvia
 
 Realiza la lectura analógica del sensor de lluvia, aplica un promedio móvil (movingAvg) para suprimir ruido y ofrece dos modos de interpretación: binario (mojado/seco por umbral ADC) o intensidad porcentual 0–100% mapeada entre “seco” y “mojado”. Se utiliza una ventana de persistencia (hold) para no declarar “riesgo por lluvia” ante flujos transitorios de ruido o salpicaduras.
@@ -177,11 +167,11 @@ Configura WiFi en modo estación (STA) y monta un servidor HTTP con tres rutas:
 
 #### Módulo dashboard
 
-Dashboard de una sola página: pinta KPIs, gráficas tipo sparkline y cajas de históricos debajo de cada gráfica, siguiendo el mismo estilo y formato de tu ejemplo. El cliente hace polling periódico a /state.json. Al pulsar “Silenciar 10 s”, aborta el polling en curso para priorizar la llamada a /silence y, tras una breve pausa, retoma el polling.
+Dashboard de una sola página: pinta KPIs, gráficas tipo sparkline [13] y cajas de históricos debajo de cada gráfica, siguiendo el mismo estilo y formato de tu ejemplo. El cliente hace polling periódico a /state.json. Al pulsar “Silenciar 10 s”, aborta el polling en curso para priorizar la llamada a /silence y, tras una breve pausa, retoma el polling.
 
 #### Módulo combinación de señales y silencio
 
-Fusiona los riesgos elementales (lluvia, suelo, vibración, inclinación) en un nivel de alerta: 0=VERDE, 1=AMARILLA, 2=ROJA, con lógica simple por conteo. Controla LEDs y buzzer (parpadeo solo en ROJO). Si el sistema está en “silencio”, fuerza siempre “solo LED VERDE” y buzzer apagado, independientemente de los riesgos crudos. Incluye el handler /silence con acción inmediata en hardware.
+Fusiona los riesgos elementales (lluvia, suelo, vibración, inclinación) en un nivel de alerta: 0=VERDE, 1=AMARILLA, 2=ROJA, con lógica simple por conteo. Controla LEDs y buzzer (parpadeo solo en ROJO). Si el sistema está en “silencio”, fuerza siempre “solo LED VERDE” y buzzer apagado, independientemente de los riesgos crudos. Incluye el handler /silence con acción inmediata en hardware. Además para priorizar el silencio se utiliza AbortController() [12] el cual permite acabar con cualquier web request presente, en este caso el request de las variables al dispositivo IoT.
 
 #### Módulo JSON y HTTP
 
@@ -190,49 +180,44 @@ Genera a ~5 Hz un JSON compacto con el estado actual y lo expone por /state.json
 ### Librerías
 _Resumen_: A continuación se listan las librerías empleadas y su rol principal en el sistema (conectividad, sensores, visualización y procesamiento).
 
-* `WiFi.h` (ESP32 Arduino Core) — Manejo de la pila Wi-Fi (STA) para conectividad 802.11.
-* `WebServer.h` — Servidor HTTP/1.1 embebido para exponer `/`, `/data.json`, `/silence`, `/calibrate`.
-* `Wire.h` — Control del bus **I²C** hardware (MPU6050 en SDA=21, SCL=22).
-* `U8g2lib.h` — Render en OLED SSD1306; aquí usa **I²C por software** (SCL=26, SDA=25).
-* `Adafruit_MPU6050.h` + `Adafruit_Sensor.h` — Driver y abstracción de la IMU **MPU-6050** (lecturas por I²C).
-* `movingAvg.h` — Filtro de **promedio móvil** para suavizado de señales (lluvia/suelo).
-* `driver/adc.h` + `esp_adc_cal.h` (ESP-IDF) — Control/Calibración del ADC del ESP32.
+* `WiFi.h` (ESP32 Arduino Core) — Manejo de la pila Wi-Fi (STA) para conectividad 802.11. [14]
+* `WebServer.h` — Servidor HTTP/1.1 embebido para exponer `/`, `/data.json`, `/silence`, `/calibrate`. [15]
+* `Wire.h` — Control del bus **I²C** hardware (MPU6050 en SDA=21, SCL=22). [16]
+* `U8g2lib.h` — Render en OLED SSD1306; aquí usa **I²C por software** (SCL=26, SDA=25). [17]
+* `Adafruit_MPU6050.h` + `Adafruit_Sensor.h` — Driver y abstracción de la IMU **MPU-6050** (lecturas por I²C). [18]
+* `movingAvg.h` — Filtro de **promedio móvil** para suavizado de señales (lluvia/suelo). [8]
+* `driver/adc.h` + `esp_adc_cal.h` (ESP-IDF) — Control/Calibración del ADC del ESP32. [19]
 
 ### Interfaces
 _Resumen_: Se describen las interfaces de comunicación y hardware utilizadas (red, web, buses, GPIO, temporizadores), con los pines y puntos clave para integrar sensores/actuadores y el dashboard web.
 
 * Wi-Fi (IEEE 802.11) – Modo STA  
-  Conexión a WLAN y servicio del dashboard vía HTTP en el puerto 80.  
-  _Código:_ `WiFi.mode(WIFI_STA); WiFi.begin(...);`
+  Conexión a una WLAN en modo estación y servicio del dashboard vía HTTP en el puerto 80 [21].
 
-* HTTP/1.1 sobre TCP/IP
-  API local simple:  
+* HTTP/1.1 sobre TCP/IP  
+  API local:  
   `GET /` (dashboard HTML), `GET /data.json` (telemetría JSON),  
   `POST /silence?ms=...` (silenciar buzzer/LEDs), `POST /calibrate` (recalibrar IMU).  
-  _Código:_ `WebServer server(80); server.on(...);`
+  Implementado con el servidor HTTP del ESP32 (Arduino core) [22].
 
-* I²C (Inter-IC)
-  - I²C hardware para IMU: `Wire.begin(21,22);` (SDA=21, SCL=22).  
-  - I²C software para OLED (U8g2): `..._SW_I2C(..., 26, 25, ...)` (SCL=26, SDA=25).
+* I²C (Inter-IC)  
+  - I²C hardware para IMU: `Wire.begin(21,22);` (SDA=21, SCL=22), pines configurables en el core Arduino-ESP32 [23].  
+  - I²C por software para OLED (U8g2): constructor SW_I2C con `SCL=26`, `SDA=25` según la referencia de U8g2 [24].
 
-* GPIO + ISR (vibración)
-  Detección de pulsos digitales con interrupción externa:  
-  `attachInterrupt(digitalPinToInterrupt(PIN_VIB_DO), vibISR, RISING);`
+* GPIO + ISR (vibración)  
+  Detección de pulsos digitales con interrupción externa mediante `attachInterrupt(pin, isr, mode)`; modos RISING/FALLING/CHANGE soportados en Arduino-ESP32 [25].
 
 * Temporizador hardware + ISR (muestreo determinista)  
-  Dispara cada **50 ms** (20 Hz) una bandera `sampleFlag` para leer ADC e IMU.  
-  _Código:_ `timerBegin(...); timerAttachInterrupt(...);`
+  Temporizador periférico configurado con `timerBegin`, `timerAttachInterrupt`, `timerAlarmWrite` para disparar cada 50 ms (20 Hz) una bandera `sampleFlag` que sincroniza la lectura de ADC e IMU [26].
 
-* ADC (sensores analógicos)
-  Lluvia en `PIN_RAIN_AO=34` y suelo en `PIN_SOIL_AO=35`, resolución 12 bits y atenuación 11 dB.  
-  _Código:_ `analogReadResolution(12); analogSetPinAttenuation(..., ADC_11db);`
+* ADC (sensores analógicos)  
+  Lluvia en `PIN_RAIN_AO=34` y suelo en `PIN_SOIL_AO=35`. GPIO 32–39 pertenecen a ADC1; resolución de 12 bits y soporte de atenuación (p. ej., 11 dB) con calibración mediante `esp_adc_cal` [27].
 
 * GPIO (actuadores)  
-  LEDs (rojo/amarillo/verde) y buzzer con control activo-bajo/alto vía helper `BUZZER_WRITE()`.
+  LEDs (rojo/amarillo/verde) y buzzer con control activo-bajo/alto vía utilitarios del proyecto.
 
 * UART (Serial)  
-  Logs a 115200 bps y comando `c` para recalibración manual.  
-  _Código:_ `Serial.begin(115200);`
+  Logs a 115200 bps y comando `c` para recalibración manual; uso del periférico UART del ESP32 conforme a la guía de ESP-IDF [20].
 
 ---
 
@@ -692,7 +677,7 @@ void setup(){
   pinMode(PIN_VIB_DO, INPUT_PULLDOWN);
   attachInterrupt(digitalPinToInterrupt(PIN_VIB_DO), vibISR, RISING);
 
-  //--- IMU (sin modo error si no está) ---------------------------------------
+  //--- IMU ---------------------------------------
   Wire.begin(21,22);
   Wire.setClock(400000);
   if (mpu.begin(0x68, &Wire) || mpu.begin(0x69, &Wire)) {
@@ -767,7 +752,7 @@ void loop(){
     rainAvgVal=rainAvg.reading(rainRaw);
     soilAvgVal=soilAvg.reading(soilRaw);
 
-    // IMU tolerante a ausencia: si no hay, simula reposo 1g en Z
+    // IMU
     static bool imuChecked=false, imuOkCached=false;
     if(!imuChecked){
       sensors_event_t a,g,t; imuOkCached = mpu.getEvent(&a,&g,&t);
@@ -955,6 +940,40 @@ void loop(){
 [10] L. Llamas, “What are and how to use interrupts in Arduino,” Luis Llamas, Apr. 28, 2016. https://www.luisllamas.es/en/what-are-how-use-arduino-interrupts/ (accessed Sep. 23, 2025).
 ‌
 [11] M. Fukuhara, T. Uchimura, L. Wang, S. Tao, and J. Tang, “Study on the Prediction of Slope Failure and Early Warning Thresholds Based on Model Tests,” Geotechnics, vol. 4, no. 1, pp. 1–17, Dec. 2023, doi: https://doi.org/10.3390/geotechnics4010001.
+
+[12] “AbortController - Web APIs | MDN,” Mozilla.org, Sep. 17, 2025. https://developer.mozilla.org/en-US/docs/Web/API/AbortController (accessed Sep. 29, 2025).
+
+[13] “How to Create Sparkline Charts with JS,” AnyChart News, Jan. 13, 2022. https://www.anychart.com/blog/2022/01/13/sparklines-javascript/ (accessed Sep. 29, 2025).
+
+[14] Espressif Systems, “WiFi library (WiFi.h) — Arduino core for the ESP32,” GitHub repository. Disponible en: <https://github.com/espressif/arduino-esp32/blob/master/libraries/WiFi/src/WiFi.h>. Accedido: 29 Sep. 2025.
+
+[15] Espressif Systems, “WebServer library (WebServer.h) — Arduino core for the ESP32,” GitHub repository. Disponible en: <https://github.com/espressif/arduino-esp32/blob/master/libraries/WebServer/src/WebServer.h>. Accedido: 29 Sep. 2025.
+
+[16] Arduino, “Wire library (I2C),” documentación oficial. Disponible en: <https://www.arduino.cc/en/Reference/wire>. Accedido: 29 Sep. 2025.
+
+[17] O. Kraus, “U8g2 — Universal Graphics Library for Monochrome Displays,” GitHub repository. Disponible en: <https://github.com/olikraus/u8g2>. Accedido: 29 Sep. 2025.
+
+[18] Adafruit Industries, “Adafruit MPU6050 — Arduino library,” documentación y repositorio. Disponible en: <https://docs.arduino.cc/libraries/adafruit-mpu6050> y <https://github.com/adafruit/Adafruit_MPU6050>. Accedido: 29 Sep. 2025.
+
+[19] Espressif Systems, “Analog to Digital Converter (ADC) — ESP32 API Reference (esp_adc_cal),” documentación oficial ESP-IDF. Disponible en: <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/adc.html>. Accedido: 29 Sep. 2025.
+
+[20] Espressif Systems, “UART — ESP-IDF API Reference,” disponible en: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/uart.html. Accedido: 29 Sep. 2025.
+
+‌[21] Espressif Systems, “Wi-Fi — ESP-IDF Programming Guide (Station/AP/NAN),” disponible en: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_wifi.html. Accedido: 29 Sep. 2025.
+
+[22] Espressif Systems, “WebServer library (WebServer.h) — Arduino core for the ESP32,” disponible en: https://github.com/espressif/arduino-esp32/blob/master/libraries/WebServer/src/WebServer.h. Accedido: 29 Sep. 2025.
+
+[23] Espressif Systems, “I2C — Arduino-ESP32 API (pins por defecto y setPins),” disponible en: https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html. Accedido: 29 Sep. 2025.
+
+[24] O. Kraus, “u8g2reference — U8g2 (constructores HW/SW I2C y cableado),” disponible en: https://github.com/olikraus/u8g2/wiki/u8g2reference. Accedido: 29 Sep. 2025.
+
+[25] Espressif Systems, “GPIO — Arduino-ESP32 (attachInterrupt y modos de interrupción),” disponible en: https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html. Accedido: 29 Sep. 2025.
+
+[26] Espressif Systems, “Timer — Arduino-ESP32 (timerBegin, timerAttachInterrupt, alarm),” disponible en: https://espressif-docs.readthedocs-hosted.com/projects/arduino-esp32/en/latest/api/timer.html. Accedido: 29 Sep. 2025.
+
+[27] Espressif Systems, “Analog to Digital Converter (ADC) — ESP32 (canales ADC1, resolución y calibración),” disponible en: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/adc.html. Accedido: 29 Sep. 2025.
+
+‌
 ‌
 ‌
 ‌
