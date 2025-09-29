@@ -168,6 +168,7 @@ Para la simulación se opto utilizar la aplicación wokwi, por medio de esta se 
 
 ## Física
 Para la experimentación física se realizó una maqueta con el fin de simular los movimientos de inclinación de tierra. Al tirar de la parte de atrás se sube la plataforma haciendo que la tierra se mueva y el dispositivo IoT detecte las variables planteadas.
+
 <img width="600" height="1000" alt="image" src="https://github.com/user-attachments/assets/da5be759-65c9-4ffa-9f63-24e567ceebd3" />
 <img width="600" height="1000" alt="image" src="https://github.com/user-attachments/assets/2f2a0087-a550-4ec8-97e8-e27ac1365c7a" />
 <img width="600" height="1000" alt="image" src="https://github.com/user-attachments/assets/e9e93f10-4dfa-48b2-93fc-cf6f205b6303" />
