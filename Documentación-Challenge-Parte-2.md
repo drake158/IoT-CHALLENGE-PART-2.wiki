@@ -229,6 +229,11 @@ Para la experimentación física se realizó una maqueta con el fin de simular l
 
 ---
 
+# Retos presentados
+Al momento de programar la depuración del código se presentó mucho "código espagueti" donde programabamos y una vez funcional un código cambiado no se eliminaban los módulos editados, causando caos en el código. Además al reducir el tamaño del dispositivo se complicó el orden de los cables, un aspecto a mejorar en el dispositivo. La cuestión de falsos positivos fue importante durante la experimentación pero se pudo corregir mediante múltiples pruebas.
+
+---
+
 # Autoevaluación del protócolo de pruebas
 
 ---
