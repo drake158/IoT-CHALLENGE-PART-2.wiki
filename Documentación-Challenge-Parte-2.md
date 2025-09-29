@@ -229,6 +229,11 @@ La transmisión de la información se realiza mediante el formato de texto JSON.
 
 ## Análisis de resultados
 
+El sistema IoT cumplió con los objetivos principales de conectividad y visualización. La ESP32 alojó un servidor web en la IP 172.20.10.10, accesible desde cualquier dispositivo conectado al punto de acceso del celular. Esto permitió consultar en tiempo real los datos enviados en formato JSON y graficarlos dinámicamente en un dashboard sencillo, garantizando una interpretación clara de las variables medidas.
+
+En las pruebas, los sensores respondieron de manera coherente a los estímulos simulados en la maqueta, activando alarmas y actualizando el tablero en tiempo real. Esto confirmó la pertinencia de la lógica de umbrales y la capacidad del sistema para detectar condiciones de riesgo con buena precisión, aunque el uso de sensores económicos generó cierto nivel de ruido y la conectividad dependió de la estabilidad del punto de acceso móvil.
+
+Entre las limitaciones más relevantes se identificó la necesidad de optimizar el software para evitar fragmentación de código, así como mejorar el cableado interno del prototipo para aumentar confiabilidad y mantenimiento. Aun con estas dificultades, el dispositivo demostró ser una solución funcional y escalable, que puede evolucionar con sensores de mayor precisión e infraestructura de red más robusta.
 ---
 
 # Retos presentados
