@@ -158,6 +158,55 @@ Estos fragmentos de código forman parte de el sistema de detección de lluvia m
 
 ### Combinación de señales
 
+# Librerías
+_Resumen_: A continuación se listan las librerías empleadas y su rol principal en el sistema (conectividad, sensores, visualización y procesamiento).
+
+* `WiFi.h` (ESP32 Arduino Core) — Manejo de la pila Wi-Fi (STA) para conectividad 802.11.
+* `WebServer.h` — Servidor HTTP/1.1 embebido para exponer `/`, `/data.json`, `/silence`, `/calibrate`.
+* `Wire.h` — Control del bus **I²C** hardware (MPU6050 en SDA=21, SCL=22).
+* `U8g2lib.h` — Render en OLED SSD1306; aquí usa **I²C por software** (SCL=26, SDA=25).
+* `Adafruit_MPU6050.h` + `Adafruit_Sensor.h` — Driver y abstracción de la IMU **MPU-6050** (lecturas por I²C).
+* `movingAvg.h` — Filtro de **promedio móvil** para suavizado de señales (lluvia/suelo).
+* `driver/adc.h` + `esp_adc_cal.h` (ESP-IDF) — Control/Calibración del ADC del ESP32.
+
+---
+
+# Interfaces
+_Resumen_: Se describen las interfaces de comunicación y hardware utilizadas (red, web, buses, GPIO, temporizadores), con los pines y puntos clave para integrar sensores/actuadores y el dashboard web.
+
+* Wi-Fi (IEEE 802.11) – Modo STA  
+  Conexión a WLAN y servicio del dashboard vía HTTP en el puerto 80.  
+  _Código:_ `WiFi.mode(WIFI_STA); WiFi.begin(...);`
+
+* HTTP/1.1 sobre TCP/IP
+  API local simple:  
+  `GET /` (dashboard HTML), `GET /data.json` (telemetría JSON),  
+  `POST /silence?ms=...` (silenciar buzzer/LEDs), `POST /calibrate` (recalibrar IMU).  
+  _Código:_ `WebServer server(80); server.on(...);`
+
+* I²C (Inter-IC)
+  - I²C hardware para IMU: `Wire.begin(21,22);` (SDA=21, SCL=22).  
+  - I²C software para OLED (U8g2): `..._SW_I2C(..., 26, 25, ...)` (SCL=26, SDA=25).
+
+* GPIO + ISR (vibración)
+  Detección de pulsos digitales con interrupción externa:  
+  `attachInterrupt(digitalPinToInterrupt(PIN_VIB_DO), vibISR, RISING);`
+
+* Temporizador hardware + ISR (muestreo determinista)  
+  Dispara cada **50 ms** (20 Hz) una bandera `sampleFlag` para leer ADC e IMU.  
+  _Código:_ `timerBegin(...); timerAttachInterrupt(...);`
+
+* ADC (sensores analógicos)
+  Lluvia en `PIN_RAIN_AO=34` y suelo en `PIN_SOIL_AO=35`, resolución 12 bits y atenuación 11 dB.  
+  _Código:_ `analogReadResolution(12); analogSetPinAttenuation(..., ADC_11db);`
+
+* GPIO (actuadores)  
+  LEDs (rojo/amarillo/verde) y buzzer con control activo-bajo/alto vía helper `BUZZER_WRITE()`.
+
+* UART (Serial)  
+  Logs a 115200 bps y comando `c` para recalibración manual.  
+  _Código:_ `Serial.begin(115200);`
+
 ---
 
 # Experimentación
