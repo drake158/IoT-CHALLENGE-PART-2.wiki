@@ -223,7 +223,9 @@ Para la experimentación física se realizó una maqueta con el fin de simular l
 <img width="600" height="1000" alt="image" src="https://github.com/user-attachments/assets/e9e93f10-4dfa-48b2-93fc-cf6f205b6303" />
 
 ## Resultados
+El dispositivo IoT se conecta a un punto de acceso inalámbrico creado desde un teléfono celular, lo que permite establecer la comunicación sin necesidad de una red fija o infraestructura adicional. Una vez dentro de esta red, cualquier dispositivo conectado podrá acceder a la página web alojada en la dirección IP 172.20.10.10, la cual actúa como interfaz principal del sistema. En esta página se recopilan los datos enviados por el dispositivo y se presentan de manera clara y dinámica a través de gráficas interactivas, lo que facilita su interpretación y análisis en tiempo real.
 
+La transmisión de la información se realiza mediante el formato de texto JSON. Gracias a este formato, los datos pueden ser procesados eficientemente por la página web, transformándose en representaciones gráficas que proporcionan al usuario una visión inmediata del comportamiento y estado de las variables monitoreadas. En conjunto, este esquema de conexión y visualización convierte al sistema en una solución práctica y accesible para la recolección, gestión y análisis de información en entornos de red local.
 
 ## Análisis de resultados
 
