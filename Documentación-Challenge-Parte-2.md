@@ -172,8 +172,14 @@ Estos fragmentos de código forman parte de el sistema de detección de lluvia m
 # Anexos
 ## Código fuente
 ## UML
+
+![Derrumbes UML](https://github.com/user-attachments/assets/658b76ed-9040-4d13-a5f1-21f76b849682)
+
 ## Diagrama de bloques
 ## Esquemáticos de interconexión
+
+<img width="2025" height="1241" alt="Diagrama en blanco (7)" src="https://github.com/user-attachments/assets/bcacb734-1f38-4bfe-955c-479742dafdf7" />
+
 
 ---
 
